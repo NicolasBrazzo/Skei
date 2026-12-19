@@ -2,9 +2,11 @@ import { StyleSheet } from "react-native";
 
 export const colors = {
   background: "#0B0B0C",
+  surface: "#161618",
   border: "#2A2A2D",
-  textMuted: "#8A8A90",
+  divider: "#1D1D20",
   text: "#F4F4F2",
+  textMuted: "#9A9AA0",
   accent: "#C8FF2E",
   onAccent: "#0B0B0C",
 };

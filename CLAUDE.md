@@ -1,0 +1,137 @@
+# Skei
+
+@AGENTS.md
+
+App mobile per registrare le spese personali (da "schei", soldi in veneto). Principio guida: **registrare una spesa deve essere veloce quanto pagarla**. Davanti a una scelta, vince quella con meno passaggi per l'utente.
+
+Progetto personale, usato dall'autore e pensato anche per imparare React Native.
+
+## Come lavoriamo
+
+- Rispondi in italiano, senza emoji.
+- Il codice lo scrive l'autore: spiega, proponi, rivedi, correggi. Non generare intere funzionalità e non fare modifiche grandi senza chiedere prima.
+- Quando proponi un approccio, spiega il perché.
+- L'autore è uno sviluppatore full stack (React, Node, Express), alla prima esperienza con React Native e un database locale: dai per noto React, spiega ciò che è specifico di React Native e SQLite.
+
+## Vincoli dell'ambiente
+
+Prevalgono su AGENTS.md dove parla di EAS e development build.
+
+- Sviluppo su Windows, prova su iPhone con Expo Go. Niente Mac né Apple Developer Program.
+- Solo librerie incluse in Expo Go: niente moduli nativi custom, widget, App Intents o development build.
+- L'SDK Expo deve restare quello supportato dall'Expo Go dell'App Store (SDK 58, verificato a dicembre 2026). Non aggiornarlo senza controllare prima la versione sullo store.
+- Su iPhone, Expo CLI (`npx expo login`) ed Expo Go devono usare lo stesso account Expo.
+- Prima di installare pacchetti o suggerire API, verifica la documentazione attuale di Expo e Drizzle.
+
+## Stack
+
+- Expo, Expo Router, TypeScript strict. Alias `@/*` per `src/*`.
+- expo-sqlite, Drizzle ORM, drizzle-kit per le migrazioni.
+- expo-crypto per gli UUID.
+- react-native-gesture-handler, react-native-reanimated, expo-haptics per il gesto.
+- Nessun backend: i dati stanno solo sul telefono.
+
+## Comandi
+
+Oltre a quelli in AGENTS.md:
+
+```bash
+npx drizzle-kit generate   # dopo ogni modifica a src/db/schema.ts; genera i file in drizzle/
+npx expo start --clear     # dopo modifiche a babel.config.js, metro.config.js o ai file .sql
+```
+
+`example/` è il vecchio template di Expo, ignorato da git ed escluso dal typecheck: non fa parte dell'app.
+
+## Database
+
+Schema in `src/db/schema.ts`, connessione in `src/db/client.ts`.
+
+### Regole
+
+- Importi in centesimi interi (1,30 € = 130), mai float. La conversione in euro avviene solo in visualizzazione.
+- Date in millisecondi (`timestamp_ms`). UUID generati sul telefono.
+- Eliminazione sempre soft: si imposta `deletedAt` e le query escludono quelle righe. Lo storico deve però continuare a mostrare nome e icona delle categorie eliminate.
+- Query solo nel livello dedicato (`src/db/transactions.ts`, `src/db/categories.ts`), mai nei componenti.
+- Ogni nuova spesa passa da `addExpense(categoryId, amountCents, occurredAt?)`, che useranno anche le funzionalità future.
+- `type` vale sempre `expense`: la colonna resta per il futuro.
+
+### Categorie
+
+- Al primo avvio si inseriscono, una sola volta, Casa, Spesa, Cibo, Trasporti, Svago, Altro e il loro ordine.
+- "Altro" è la categoria di riserva (`isFallback`): si rinomina ma non si elimina. L'indice parziale garantisce che non ce ne sia più di una; il divieto di eliminarla va imposto nel codice.
+- `category_order` contiene solo le categorie attive. Le prime 6 per `position` vanno nel ventaglio, una nuova va in fondo.
+- L'ordine si cambia con drag and drop nelle impostazioni; al salvataggio si riscrive l'intera tabella in una transazione.
+
+### Attenzione
+
+- Con expo-sqlite `db.transaction()` di Drizzle è sincrono: una callback `async` fa partire il commit prima che le query siano finite. Dentro, usa `.run()`, `.all()`, `.get()` senza `await`.
+- Le chiavi esterne sono spente di default in SQLite: serve `PRAGMA foreign_keys = ON` a ogni apertura. Il PRAGMA non ha effetto dentro una transazione.
+- Le migrazioni di Drizzle girano in una transazione: se una ricrea una tabella con le chiavi esterne attive, il `DROP TABLE` può fallire o cancellare a cascata `category_order`. Rileggi sempre l'SQL generato.
+- `onDelete: "cascade"` su `category_order` non scatta con il soft delete: la riga va rimossa a mano, nella stessa transazione.
+- `position` è unique: per riordinare, cancella tutte le righe e reinseriscile, non aggiornarle una alla volta.
+
+## MVP
+
+Solo spese: niente entrate, niente note.
+
+1. Registrare una spesa con il gesto
+2. Modificare ed eliminare una spesa (tocco sulla riga, stesso tastierino precompilato)
+3. Vedere le spese raggruppate per giorno
+4. Totale e lista del mese, con selettore del mese
+
+### Inserimento
+
+1. Tenendo premuto il blob (semicerchio lime in basso al centro) si apre un ventaglio con 6 categorie ad arco.
+2. Si trascina verso una categoria e si rilascia. È un marking menu: conta l'angolo e la distanza dal centro, **non l'hit test sui pulsanti**.
+   - Spicchi di circa 20°, da 140° a 40°.
+   - Zona morta di 30-40 px attorno al centro: rilasciare lì annulla.
+   - Vibrazione leggera a ogni cambio di categoria; una linea lime collega il pollice alla categoria scelta.
+3. Si apre il tastierino, stile bancomat: le cifre entrano da destra (1, 3, 0 dà 1,30), niente virgola, tasto 00 e tasto per cancellare. Sopra, la categoria (modificabile, anche con quelle fuori dal ventaglio) e la data, che vale "adesso".
+4. Salva: si torna in home e per qualche secondo compare un toast "Annulla". Niente finestre di conferma.
+
+### Home
+
+- In alto logo e selettore del mese, poi "Speso a <mese>" con il totale.
+- Lista per giorno (Oggi, Ieri, poi la data): icona della categoria, nome, importo.
+- Blob in basso.
+- Primo avvio: 0,00 € e un breve invito a registrare la prima spesa.
+
+## Identità visiva
+
+Solo tema scuro. I componenti usano solo i token di `src/style/global.ts`, mai colori scritti a mano.
+
+| Token | Valore | Uso |
+| --- | --- | --- |
+| background | `#0B0B0C` | sfondo |
+| surface | `#161618` | tasti, riquadri |
+| border | `#2A2A2D` | bordi |
+| divider | `#1D1D20` | divisori |
+| text | `#F4F4F2` | testo |
+| textMuted | `#9A9AA0` | testo secondario |
+| accent | `#C8FF2E` | lime |
+| onAccent | `#0B0B0C` | testo sul lime |
+
+- Il lime è raro: solo blob, categoria selezionata, conferma e azione principale.
+- Font Space Grotesk, cifre tabulari per gli importi.
+- Icone Lucide a tratto, mai emoji.
+- Il simbolo è una freccia che parte da un punto: la direzione è il linguaggio visivo dell'app.
+
+## Rimandato: non implementare
+
+Da tenere presente nella struttura, per non dover riscrivere:
+
+- confronto con il mese precedente e grafico della spesa cumulata
+- entrate o regola di reddito mensile, note
+- OCR degli scontrini e inserimento con AI
+- automazione Apple Pay tramite Comandi Rapidi, widget, tasto Azione
+- promemoria serale con notifica locale
+- backend Express e Postgres per sincronizzazione e backup
+- esportazione CSV o JSON
+
+## Stato
+
+Aggiornare questa sezione quando si completa un passo.
+
+- Fatto: configurazione di Drizzle (babel, metro, drizzle-kit), schema, client del database, token dei colori.
+- In corso: struttura della home (`src/app/index.tsx`, la prima schermata dell'app), con dati finti.
+- Da fare: migrazioni e avvio del database, categorie iniziali, livello query, font, ESLint, home con dati reali, tastierino, gesto, modifica ed eliminazione, selettore del mese, impostazioni delle categorie.
