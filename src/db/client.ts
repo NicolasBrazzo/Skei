@@ -3,7 +3,7 @@ import { openDatabaseSync } from "expo-sqlite";
 
 import * as schema from "./schema";
 
-// enableChangeListener is required for useLiveQuery to re-render on changes.
 const expoDb = openDatabaseSync("skei.db", { enableChangeListener: true });
+expoDb.execSync("PRAGMA foreign_keys = ON");
 
 export const db = drizzle(expoDb, { schema });

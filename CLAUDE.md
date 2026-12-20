@@ -132,6 +132,6 @@ Da tenere presente nella struttura, per non dover riscrivere:
 
 Aggiornare questa sezione quando si completa un passo.
 
-- Fatto: configurazione di Drizzle (babel, metro, drizzle-kit), schema, client del database, token dei colori.
+- Fatto: configurazione di Drizzle (babel, metro, drizzle-kit), schema, client del database, migrazioni applicate all'avvio, categorie iniziali (`src/db/seed.ts`), token dei colori.
 - In corso: struttura della home (`src/app/index.tsx`, la prima schermata dell'app), con dati finti.
-- Da fare: migrazioni e avvio del database, categorie iniziali, livello query, font, ESLint, home con dati reali, tastierino, gesto, modifica ed eliminazione, selettore del mese, impostazioni delle categorie.
+- Da fare: livello query, font, ESLint, home con dati reali, tastierino, gesto, modifica ed eliminazione, selettore del mese, impostazioni delle categorie.
