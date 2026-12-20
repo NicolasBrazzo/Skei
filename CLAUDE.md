@@ -66,8 +66,8 @@ Schema in `src/db/schema.ts`, connessione in `src/db/client.ts`.
 
 - Con expo-sqlite `db.transaction()` di Drizzle è sincrono: una callback `async` fa partire il commit prima che le query siano finite. Dentro, usa `.run()`, `.all()`, `.get()` senza `await`.
 - Le chiavi esterne sono spente di default in SQLite: serve `PRAGMA foreign_keys = ON` a ogni apertura. Il PRAGMA non ha effetto dentro una transazione.
-- Le migrazioni di Drizzle girano in una transazione: se una ricrea una tabella con le chiavi esterne attive, il `DROP TABLE` può fallire o cancellare a cascata `category_order`. Rileggi sempre l'SQL generato.
-- `onDelete: "cascade"` su `category_order` non scatta con il soft delete: la riga va rimossa a mano, nella stessa transazione.
+- Le migrazioni di Drizzle girano in una transazione: se una ricrea una tabella con le chiavi esterne attive, il `DROP TABLE` può fallire. Rileggi sempre l'SQL generato.
+- Eliminando una categoria (soft delete), la sua riga in `category_order` va rimossa a mano, nella stessa transazione. Niente `onDelete: "cascade"`: non scatterebbe, e una migrazione che ricrea `categories` svuoterebbe l'ordine.
 - `position` è unique: per riordinare, cancella tutte le righe e reinseriscile, non aggiornarle una alla volta.
 
 ## MVP

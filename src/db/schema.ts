@@ -19,9 +19,9 @@ const timestamps = {
 export const categories = sqliteTable(
   "categories",
   {
-    id: text("id").primaryKey(), // UUID generato con expo-crypto
+    id: text("id").primaryKey(),
     name: text("name").notNull(),
-    icon: text("icon").notNull(), // nome dell'icona Lucide, es. 'coffee'
+    icon: text("icon").notNull(),
     isFallback: integer("is_fallback", { mode: "boolean" })
       .notNull()
       .default(false),
@@ -40,7 +40,7 @@ export const categories = sqliteTable(
 export const categoryOrder = sqliteTable("category_order", {
   categoryId: text("category_id")
     .primaryKey()
-    .references(() => categories.id, { onDelete: "cascade" }),
+    .references(() => categories.id),
   position: integer("position").notNull().unique(),
 });
 
@@ -60,7 +60,11 @@ export const transactions = sqliteTable(
     ...timestamps,
   },
   (t) => [
-    check("transactions_amount_positive", sql`${t.amountCents} > 0`),
+    // typeof: SQLite accetterebbe anche decimali e testo in una colonna integer.
+    check(
+      "transactions_amount_positive",
+      sql`typeof(${t.amountCents}) = 'integer' and ${t.amountCents} > 0`,
+    ),
     index("transactions_occurred_at").on(t.occurredAt), // query per mese
     index("transactions_category").on(t.categoryId),
   ],

@@ -1,12 +1,10 @@
+import { Header } from "@/components/Header";
 import { Text, View } from "react-native";
 
 export default function Home() {
   return (
     <View>
-      <View>
-        <Text>Skei</Text>
-        <Text>Dicembre</Text>
-      </View>
+      <Header />
 
       <View>
         <Text>Speso a dicembre</Text>
