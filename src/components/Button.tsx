@@ -3,11 +3,12 @@ import { Pressable, StyleSheet, Text } from "react-native";
 
 type Props = {
   title: string;
+  onPress?: () => void;
 };
 
-export const Button = ({ title }: Props) => {
+export const Button = ({ title, onPress }: Props) => {
   return (
-    <Pressable style={styles.button}>
+    <Pressable style={styles.button} onPress={onPress}>
       <Text style={styles.textButton}>{title}</Text>
     </Pressable>
   );
