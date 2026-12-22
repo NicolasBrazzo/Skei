@@ -132,6 +132,6 @@ Da tenere presente nella struttura, per non dover riscrivere:
 
 Aggiornare questa sezione quando si completa un passo.
 
-- Fatto: configurazione di Drizzle (babel, metro, drizzle-kit), schema, client del database, migrazioni applicate all'avvio, categorie iniziali (`src/db/seed.ts`), query delle spese (`src/db/transactions.ts`), hook `useMonthExpenses` con `useLiveQuery`, home collegata ai dati reali (provata su iPhone), token dei colori.
+- Fatto: configurazione di Drizzle (babel, metro, drizzle-kit), schema, client del database, migrazioni applicate all'avvio, categorie iniziali (`src/db/seed.ts`), query delle spese (`src/db/transactions.ts`), hook `useMonthExpenses` con `useLiveQuery`, home collegata ai dati reali (provata su iPhone), token dei colori, ESLint (`eslint.config.js`, configurazione di Expo).
 - In corso: home (`src/app/index.tsx`). Importi ancora in centesimi, lista non raggruppata, stili minimi, pulsante temporaneo "Aggiungi spesa di prova" da togliere con il tastierino. Le spese di prova sono nel database.
-- Da fare: formattazione degli importi, raggruppamento per giorno, query delle categorie (`src/db/categories.ts`, c'è solo `getFallbackCategory`), font, ESLint, tastierino, gesto, modifica ed eliminazione, selettore del mese, impostazioni delle categorie.
+- Da fare: formattazione degli importi, raggruppamento per giorno, query delle categorie (`src/db/categories.ts`, c'è solo `getFallbackCategory`), font, tastierino, gesto, modifica ed eliminazione, selettore del mese, impostazioni delle categorie.
