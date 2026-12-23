@@ -2,7 +2,7 @@ import { SectionList, StyleSheet, Text, View } from "react-native";
 
 import { ExpenseRow } from "@/components/ExpenseRow";
 import { useMonthExpenses } from "@/hooks/useMonthExpenses";
-import { colors } from "@/style/global";
+import { colors, fonts } from "@/style/global";
 import { dayLabel, groupByDay, inMonth, type Month } from "@/utils/date";
 import { formatCents } from "@/utils/money";
 
@@ -65,11 +65,12 @@ const styles = StyleSheet.create({
   label: {
     color: colors.textMuted,
     fontSize: 16,
+    fontFamily: fonts.regular,
   },
   total: {
     color: colors.text,
     fontSize: 48,
-    fontWeight: "bold",
+    fontFamily: fonts.bold,
     fontVariant: ["tabular-nums"],
   },
   // Su iOS l'intestazione resta in alto mentre si scorre: serve uno sfondo pieno.
@@ -77,12 +78,14 @@ const styles = StyleSheet.create({
     backgroundColor: colors.background,
     color: colors.textMuted,
     fontSize: 14,
+    fontFamily: fonts.medium,
     paddingTop: 16,
     paddingBottom: 8,
   },
   message: {
     color: colors.textMuted,
     fontSize: 16,
+    fontFamily: fonts.regular,
     paddingVertical: 16,
   },
 });

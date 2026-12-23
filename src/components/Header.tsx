@@ -2,7 +2,7 @@ import ChevronLeft from "lucide-react-native/icons/chevron-left";
 import ChevronRight from "lucide-react-native/icons/chevron-right";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
-import { colors } from "@/style/global";
+import { colors, fonts } from "@/style/global";
 import {
   isSameMonth,
   type Month,
@@ -64,7 +64,7 @@ const styles = StyleSheet.create({
   logo: {
     color: colors.text,
     fontSize: 20,
-    fontWeight: "bold",
+    fontFamily: fonts.bold,
   },
   selector: {
     flexDirection: "row",
@@ -80,5 +80,6 @@ const styles = StyleSheet.create({
   month: {
     color: colors.text,
     fontSize: 16,
+    fontFamily: fonts.medium,
   },
 });

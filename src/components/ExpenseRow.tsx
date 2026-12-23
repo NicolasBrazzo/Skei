@@ -2,7 +2,7 @@ import { StyleSheet, Text, View } from "react-native";
 
 import { CategoryIcon } from "@/components/CategoryIcon";
 import type { MonthExpense } from "@/db/transactions";
-import { colors } from "@/style/global";
+import { colors, fonts } from "@/style/global";
 import { formatCents } from "@/utils/money";
 
 type Props = {
@@ -44,10 +44,12 @@ const styles = StyleSheet.create({
     flex: 1,
     color: colors.text,
     fontSize: 16,
+    fontFamily: fonts.regular,
   },
   amount: {
     color: colors.text,
     fontSize: 16,
+    fontFamily: fonts.medium,
     fontVariant: ["tabular-nums"],
   },
 });

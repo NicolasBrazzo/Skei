@@ -11,6 +11,14 @@ export const colors = {
   onAccent: "#0B0B0C",
 };
 
+// Ogni peso è un file a sé, con un nome proprio: si sceglie con fontFamily,
+// non con fontWeight. I nomi sono le chiavi passate a useFonts in _layout.tsx.
+export const fonts = {
+  regular: "SpaceGrotesk_400Regular",
+  medium: "SpaceGrotesk_500Medium",
+  bold: "SpaceGrotesk_700Bold",
+};
+
 export const globalStyle = StyleSheet.create({
   main: {
     backgroundColor: colors.background,
@@ -22,6 +30,6 @@ export const globalStyle = StyleSheet.create({
   bigTitle: {
     fontSize: 85,
     color: colors.accent,
-    fontWeight: "bold",
+    fontFamily: fonts.bold,
   },
 });

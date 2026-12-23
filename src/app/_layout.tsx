@@ -1,27 +1,31 @@
-import { db } from "@/db/client";
-import { seedCategories } from "@/db/seed";
+import { useDatabase } from "@/hooks/useDatabase";
 import { colors, globalStyle } from "@/style/global";
-import { useMigrations } from "drizzle-orm/expo-sqlite/migrator";
+import { SpaceGrotesk_400Regular } from "@expo-google-fonts/space-grotesk/400Regular";
+import { SpaceGrotesk_500Medium } from "@expo-google-fonts/space-grotesk/500Medium";
+import { SpaceGrotesk_700Bold } from "@expo-google-fonts/space-grotesk/700Bold";
+import { useFonts } from "expo-font";
 import { SplashScreen, Stack } from "expo-router";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { Text, View } from "react-native";
-import migrations from "../../drizzle/migrations";
 
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
-  const [ready, setReady] = useState(false);
-  const { success, error } = useMigrations(db, migrations);
+  const { ready, error } = useDatabase();
+  // Le chiavi diventano i nomi da usare in fontFamily (vedi fonts in global.ts).
+  const [fontsLoaded, fontError] = useFonts({
+    SpaceGrotesk_400Regular,
+    SpaceGrotesk_500Medium,
+    SpaceGrotesk_700Bold,
+  });
+
+  // Se il font non si carica si prosegue col font di sistema: meglio
+  // un'app con il font sbagliato che un'app bloccata sullo splash.
+  const fontsDone = fontsLoaded || fontError !== null;
 
   useEffect(() => {
-    if (!success) return;
-    seedCategories();
-    setReady(true);
-  }, [success]);
-
-  useEffect(() => {
-    if (ready || error) SplashScreen.hide();
-  }, [ready, error]);
+    if ((ready && fontsDone) || error) SplashScreen.hide();
+  }, [ready, fontsDone, error]);
 
   if (error) {
     return (
@@ -33,7 +37,7 @@ export default function RootLayout() {
     );
   }
 
-  if (!ready) return null;
+  if (!ready || !fontsDone) return null;
 
   return <Stack screenOptions={{ headerShown: false }} />;
 }

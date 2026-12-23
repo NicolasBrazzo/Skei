@@ -1,4 +1,4 @@
-import { colors } from "@/style/global";
+import { colors, fonts } from "@/style/global";
 import { Pressable, StyleSheet, Text } from "react-native";
 
 type Props = {
@@ -24,6 +24,6 @@ const styles = StyleSheet.create({
   textButton: {
     color: colors.border,
     fontSize: 20,
-    fontWeight: "bold",
+    fontFamily: fonts.bold,
   },
 });
