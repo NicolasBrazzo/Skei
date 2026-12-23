@@ -1,6 +1,8 @@
 import { SectionList, StyleSheet, Text, View } from "react-native";
 
 import { ExpenseRow } from "@/components/ExpenseRow";
+import { FirstExpenseInvite } from "@/components/FirstExpenseInvite";
+import { useHasExpenses } from "@/hooks/useHasExpenses";
 import { useMonthExpenses } from "@/hooks/useMonthExpenses";
 import { colors, fonts } from "@/style/global";
 import { dayLabel, groupByDay, inMonth, type Month } from "@/utils/date";
@@ -17,6 +19,8 @@ export const MonthExpenses = ({ month, today }: Props) => {
     month.year,
     month.month,
   );
+  // Nessuna spesa in tutto il database: è il primo avvio, si spiega il gesto.
+  const hasExpenses = useHasExpenses();
 
   if (error) {
     return <Text style={styles.message}>Errore: {error.message}</Text>;
@@ -42,8 +46,10 @@ export const MonthExpenses = ({ month, today }: Props) => {
         </View>
       }
       ListEmptyComponent={
-        isLoading ? undefined : (
+        isLoading || hasExpenses === undefined ? undefined : hasExpenses ? (
           <Text style={styles.message}>Nessuna spesa {inMonth(month)}</Text>
+        ) : (
+          <FirstExpenseInvite />
         )
       }
     />

@@ -53,6 +53,17 @@ export type MonthExpense = Awaited<
   ReturnType<typeof monthExpensesQuery>
 >[number];
 
+// Al massimo una spesa qualsiasi, solo l'id: serve a sapere se ne esiste almeno una.
+// Va passata a useLiveQuery. È un select e non findFirst, così finché non arriva
+// la prima lettura i dati valgono [] e non undefined.
+export function anyExpenseQuery() {
+  return db
+    .select({ id: transactions.id })
+    .from(transactions)
+    .where(isNull(transactions.deletedAt))
+    .limit(1);
+}
+
 // Una spesa con la sua categoria, per precompilare il tastierino.
 // undefined se non esiste o è stata eliminata.
 export function getExpense(id: string) {
