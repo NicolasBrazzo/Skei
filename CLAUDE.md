@@ -9,7 +9,9 @@ Progetto personale, usato dall'autore e pensato anche per imparare React Native.
 ## Come lavoriamo
 
 - Rispondi in italiano, senza emoji.
-- Il codice lo scrive l'autore: spiega, proponi, rivedi, correggi. Non generare intere funzionalità e non fare modifiche grandi senza chiedere prima.
+- Obiettivo: MVP entro il 31 dicembre 2026. Fino ad allora il codice lo scrive Claude, tranne il gesto (blob e ventaglio), che scrive l'autore con la sua guida.
+- Un passo alla volta, con commit piccoli: a ogni passo spiega le parti specifiche di React Native, poi l'autore prova su iPhone prima di proseguire.
+- Le impostazioni delle categorie vengono dopo il 31: per l'MVP bastano le sei iniziali.
 - Quando proponi un approccio, spiega il perché.
 - L'autore è uno sviluppatore full stack (React, Node, Express), alla prima esperienza con React Native e un database locale: dai per noto React, spiega ciò che è specifico di React Native e SQLite.
 
@@ -113,7 +115,7 @@ Solo tema scuro. I componenti usano solo i token di `src/style/global.ts`, mai c
 
 - Il lime è raro: solo blob, categoria selezionata, conferma e azione principale.
 - Font Space Grotesk, cifre tabulari per gli importi.
-- Icone Lucide a tratto, mai emoji.
+- Icone Lucide a tratto, mai emoji. Si importano una per una (`lucide-react-native/icons/house`), non dal pacchetto intero.
 - Il simbolo è una freccia che parte da un punto: la direzione è il linguaggio visivo dell'app.
 
 ## Rimandato: non implementare
@@ -132,6 +134,6 @@ Da tenere presente nella struttura, per non dover riscrivere:
 
 Aggiornare questa sezione quando si completa un passo.
 
-- Fatto: configurazione di Drizzle (babel, metro, drizzle-kit), schema, client del database, migrazioni applicate all'avvio, categorie iniziali (`src/db/seed.ts`), query delle spese (`src/db/transactions.ts`), hook `useMonthExpenses` con `useLiveQuery`, home collegata ai dati reali (provata su iPhone), token dei colori, ESLint (`eslint.config.js`, configurazione di Expo).
-- In corso: home (`src/app/index.tsx`). Importi ancora in centesimi, lista non raggruppata, stili minimi, pulsante temporaneo "Aggiungi spesa di prova" da togliere con il tastierino. Le spese di prova sono nel database.
-- Da fare: formattazione degli importi, raggruppamento per giorno, query delle categorie (`src/db/categories.ts`, c'è solo `getFallbackCategory`), font, tastierino, gesto, modifica ed eliminazione, selettore del mese, impostazioni delle categorie.
+- Fatto: configurazione di Drizzle (babel, metro, drizzle-kit), schema, client del database, migrazioni applicate all'avvio, categorie iniziali (`src/db/seed.ts`), query delle spese (`src/db/transactions.ts`), hook `useMonthExpenses` con `useLiveQuery`, home collegata ai dati reali (provata su iPhone), token dei colori, ESLint (`eslint.config.js`, configurazione di Expo), home con importi formattati, lista per giorno, selettore del mese e icone Lucide (da provare su iPhone).
+- In corso: home (`src/app/index.tsx`). Mancano il font, il logo e l'invito del primo avvio; il pulsante temporaneo "Aggiungi spesa di prova" va tolto con il tastierino. Le spese di prova sono nel database.
+- Da fare, in ordine: font, query delle categorie (`src/db/categories.ts`, c'è solo `getFallbackCategory`), tastierino, modifica ed eliminazione, gesto, impostazioni delle categorie.

@@ -1,0 +1,88 @@
+import { SectionList, StyleSheet, Text, View } from "react-native";
+
+import { ExpenseRow } from "@/components/ExpenseRow";
+import { useMonthExpenses } from "@/hooks/useMonthExpenses";
+import { colors } from "@/style/global";
+import { dayLabel, groupByDay, inMonth, type Month } from "@/utils/date";
+import { formatCents } from "@/utils/money";
+
+type Props = {
+  month: Month;
+  today: Date;
+};
+
+// Totale e lista di un mese.
+export const MonthExpenses = ({ month, today }: Props) => {
+  const { expenses, totalCents, isLoading, error } = useMonthExpenses(
+    month.year,
+    month.month,
+  );
+
+  if (error) {
+    return <Text style={styles.message}>Errore: {error.message}</Text>;
+  }
+
+  return (
+    <SectionList
+      style={styles.list}
+      contentContainerStyle={styles.content}
+      sections={groupByDay(expenses)}
+      keyExtractor={(expense) => expense.id}
+      renderItem={({ item }) => <ExpenseRow expense={item} />}
+      renderSectionHeader={({ section }) => (
+        <Text style={styles.day}>{dayLabel(section.date, today)}</Text>
+      )}
+      ListHeaderComponent={
+        <View style={styles.summary}>
+          <Text style={styles.label}>Speso {inMonth(month)}</Text>
+          {/* Lo spazio resta occupato, così la lista non salta dopo la lettura. */}
+          <Text style={styles.total} numberOfLines={1} adjustsFontSizeToFit>
+            {isLoading ? " " : formatCents(totalCents)}
+          </Text>
+        </View>
+      }
+      ListEmptyComponent={
+        isLoading ? undefined : (
+          <Text style={styles.message}>Nessuna spesa {inMonth(month)}</Text>
+        )
+      }
+    />
+  );
+};
+
+const styles = StyleSheet.create({
+  list: {
+    flex: 1,
+  },
+  content: {
+    paddingHorizontal: 16,
+    paddingBottom: 24,
+  },
+  summary: {
+    paddingTop: 24,
+    paddingBottom: 16,
+  },
+  label: {
+    color: colors.textMuted,
+    fontSize: 16,
+  },
+  total: {
+    color: colors.text,
+    fontSize: 48,
+    fontWeight: "bold",
+    fontVariant: ["tabular-nums"],
+  },
+  // Su iOS l'intestazione resta in alto mentre si scorre: serve uno sfondo pieno.
+  day: {
+    backgroundColor: colors.background,
+    color: colors.textMuted,
+    fontSize: 14,
+    paddingTop: 16,
+    paddingBottom: 8,
+  },
+  message: {
+    color: colors.textMuted,
+    fontSize: 16,
+    paddingVertical: 16,
+  },
+});
