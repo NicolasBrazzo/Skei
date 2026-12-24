@@ -1,5 +1,6 @@
+import { router } from "expo-router";
 import { useState } from "react";
-import { StyleSheet } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { Button } from "@/components/Button";
@@ -41,7 +42,11 @@ export default function Home() {
         today={today}
       />
 
-      <Button title="Aggiungi spesa di prova" onPress={addTestExpense} />
+      {/* PROVA: i due pulsanti lasceranno il posto al blob. */}
+      <View style={styles.actions}>
+        <Button title="Spesa di prova" onPress={addTestExpense} />
+        <Button title="Tastierino" onPress={() => router.push("/keypad")} />
+      </View>
     </SafeAreaView>
   );
 }
@@ -50,5 +55,11 @@ const styles = StyleSheet.create({
   screen: {
     flex: 1,
     backgroundColor: colors.background,
+  },
+  actions: {
+    flexDirection: "row",
+    justifyContent: "center",
+    gap: 12,
+    paddingVertical: 8,
   },
 });

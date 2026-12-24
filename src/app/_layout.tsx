@@ -39,5 +39,10 @@ export default function RootLayout() {
 
   if (!ready || !fontsDone) return null;
 
-  return <Stack screenOptions={{ headerShown: false }} />;
+  return (
+    <Stack screenOptions={{ headerShown: false }}>
+      {/* Su iOS "modal" è un foglio che sale dal basso e si chiude trascinandolo giù. */}
+      <Stack.Screen name="keypad" options={{ presentation: "modal" }} />
+    </Stack>
+  );
 }

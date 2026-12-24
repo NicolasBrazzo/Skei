@@ -93,3 +93,10 @@ export function groupByDay<T extends { occurredAt: Date }>(
 
   return sections;
 }
+
+// "14:05".
+export function timeLabel(date: Date): string {
+  const hours = String(date.getHours()).padStart(2, "0");
+  const minutes = String(date.getMinutes()).padStart(2, "0");
+  return `${hours}:${minutes}`;
+}
