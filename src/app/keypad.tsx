@@ -8,6 +8,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { CategoryIcon } from "@/components/CategoryIcon";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { getFallbackCategory } from "@/db/categories";
 import {
   addExpense,
@@ -97,6 +98,9 @@ export default function KeyPad() {
     router.back();
   };
 
+  // La conferma sta qui e non nella home, che è coperta dal foglio.
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
+
   const remove = () => {
     if (closing.current || !expense) return;
     closing.current = true;
@@ -140,7 +144,7 @@ export default function KeyPad() {
         {expense ? (
           <Pressable
             style={styles.close}
-            onPress={remove}
+            onPress={() => setConfirmingDelete(true)}
             accessibilityRole="button"
             accessibilityLabel="Elimina spesa"
           >
@@ -249,6 +253,14 @@ export default function KeyPad() {
           </Text>
         </Pressable>
       </View>
+
+      {confirmingDelete && (
+        <ConfirmDialog
+          message="Sei sicuro di voler eliminare la spesa?"
+          onConfirm={remove}
+          onCancel={() => setConfirmingDelete(false)}
+        />
+      )}
     </SafeAreaView>
   );
 }

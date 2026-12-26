@@ -7,7 +7,8 @@ import { SpaceGrotesk_700Bold } from "@expo-google-fonts/space-grotesk/700Bold";
 import { useFonts } from "expo-font";
 import { SplashScreen, Stack } from "expo-router";
 import { useEffect } from "react";
-import { Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -41,11 +42,20 @@ export default function RootLayout() {
   if (!ready || !fontsDone) return null;
 
   return (
-    <ToastProvider>
-      <Stack screenOptions={{ headerShown: false }}>
-        {/* Su iOS "modal" è un foglio che sale dal basso e si chiude trascinandolo giù. */}
-        <Stack.Screen name="keypad" options={{ presentation: "modal" }} />
-      </Stack>
-    </ToastProvider>
+    // Gesture Handler riconosce i gesti solo dentro questa vista.
+    <GestureHandlerRootView style={styles.root}>
+      <ToastProvider>
+        <Stack screenOptions={{ headerShown: false }}>
+          {/* Su iOS "modal" è un foglio che sale dal basso e si chiude trascinandolo giù. */}
+          <Stack.Screen name="keypad" options={{ presentation: "modal" }} />
+        </Stack>
+      </ToastProvider>
+    </GestureHandlerRootView>
   );
 }
+
+const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+  },
+});

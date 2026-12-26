@@ -1,5 +1,7 @@
 import { router } from "expo-router";
+import { useRef } from "react";
 import { SectionList, StyleSheet, Text, View } from "react-native";
+import type { SwipeableMethods } from "react-native-gesture-handler/ReanimatedSwipeable";
 
 import { ExpenseRow } from "@/components/ExpenseRow";
 import { FirstExpenseInvite } from "@/components/FirstExpenseInvite";
@@ -12,16 +14,34 @@ import { formatCents } from "@/utils/money";
 type Props = {
   month: Month;
   today: Date;
+  onDeleteExpense: (id: string) => void;
 };
 
 // Totale e lista di un mese.
-export const MonthExpenses = ({ month, today }: Props) => {
+export const MonthExpenses = ({ month, today, onDeleteExpense }: Props) => {
   const { expenses, totalCents, isLoading, error } = useMonthExpenses(
     month.year,
     month.month,
   );
   // Nessuna spesa in tutto il database: è il primo avvio, si spiega il gesto.
   const hasExpenses = useHasExpenses();
+
+  // Una sola riga aperta alla volta.
+  const openRow = useRef<SwipeableMethods | null>(null);
+
+  const closeOpenRow = () => {
+    openRow.current?.close();
+    openRow.current = null;
+  };
+
+  const handleOpen = (row: SwipeableMethods) => {
+    if (openRow.current !== row) closeOpenRow();
+    openRow.current = row;
+  };
+
+  // navigate e non push: un doppio tocco non apre due tastierini.
+  const editExpense = (expenseId: string) =>
+    router.navigate({ pathname: "/keypad", params: { expenseId } });
 
   if (error) {
     return <Text style={styles.message}>Errore: {error.message}</Text>;
@@ -32,17 +52,14 @@ export const MonthExpenses = ({ month, today }: Props) => {
       style={styles.list}
       contentContainerStyle={styles.content}
       sections={groupByDay(expenses)}
+      onScrollBeginDrag={closeOpenRow}
       keyExtractor={(expense) => expense.id}
       renderItem={({ item }) => (
         <ExpenseRow
           expense={item}
-          // navigate e non push: un doppio tocco non apre due tastierini.
-          onPress={() =>
-            router.navigate({
-              pathname: "/keypad",
-              params: { expenseId: item.id },
-            })
-          }
+          onEdit={() => editExpense(item.id)}
+          onDelete={() => onDeleteExpense(item.id)}
+          onOpen={handleOpen}
         />
       )}
       renderSectionHeader={({ section }) => (

@@ -4,17 +4,20 @@ import { StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { Button } from "@/components/Button";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { Header } from "@/components/Header";
 import { MonthExpenses } from "@/components/MonthExpenses";
 import { Toast } from "@/components/Toast";
 import { getFallbackCategory } from "@/db/categories";
-import { addExpense } from "@/db/transactions";
+import { addExpense, deleteExpense, restoreExpense } from "@/db/transactions";
+import { useToast } from "@/hooks/useToast";
 import { useToday } from "@/hooks/useToday";
 import { colors } from "@/style/global";
 import { isSameMonth, type Month, monthOf } from "@/utils/date";
 
 export default function Home() {
   const today = useToday();
+  const { showToast } = useToast();
   const currentMonth = monthOf(today);
 
   // null vuol dire "mese in corso": il primo del mese la home passa da sola a quello nuovo.
@@ -31,6 +34,16 @@ export default function Home() {
     addExpense(category.id, Math.floor(Math.random() * 5000) + 1);
   };
 
+  // La spesa di cui si è chiesta l'eliminazione, in attesa di conferma.
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+
+  const confirmDelete = () => {
+    if (deletingId === null) return;
+    deleteExpense(deletingId);
+    showToast("Spesa eliminata", () => restoreExpense(deletingId));
+    setDeletingId(null);
+  };
+
   return (
     <SafeAreaView style={styles.screen}>
       <Header month={month} today={today} onChangeMonth={changeMonth} />
@@ -42,6 +55,7 @@ export default function Home() {
           key={`${month.year}-${month.month}`}
           month={month}
           today={today}
+          onDeleteExpense={setDeletingId}
         />
         <Toast />
       </View>
@@ -51,6 +65,14 @@ export default function Home() {
         <Button title="Spesa di prova" onPress={addTestExpense} />
         <Button title="Tastierino" onPress={() => router.navigate("/keypad")} />
       </View>
+
+      {deletingId !== null && (
+        <ConfirmDialog
+          message="Sei sicuro di voler eliminare la spesa?"
+          onConfirm={confirmDelete}
+          onCancel={() => setDeletingId(null)}
+        />
+      )}
     </SafeAreaView>
   );
 }

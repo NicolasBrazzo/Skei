@@ -77,7 +77,7 @@ Schema in `src/db/schema.ts`, connessione in `src/db/client.ts`.
 Solo spese: niente entrate, niente note.
 
 1. Registrare una spesa con il gesto
-2. Modificare ed eliminare una spesa (tocco sulla riga, stesso tastierino precompilato)
+2. Modificare ed eliminare una spesa (scorrendo la riga verso sinistra compaiono modifica ed elimina; la modifica usa lo stesso tastierino precompilato, che ha anche il cestino)
 3. Vedere le spese raggruppate per giorno
 4. Totale e lista del mese, con selettore del mese
 
@@ -89,7 +89,7 @@ Solo spese: niente entrate, niente note.
    - Zona morta di 30-40 px attorno al centro: rilasciare lì annulla.
    - Vibrazione leggera a ogni cambio di categoria; una linea lime collega il pollice alla categoria scelta.
 3. Si apre il tastierino, con la virgola: si scrive come si legge il prezzo (1, 2 dà 12 €; 1, virgola, 3 dà 1,30 €). Una sola virgola, al massimo due decimali e sei cifre per gli euro: i tasti che renderebbero il testo non valido non fanno niente. C'è un tasto per cancellare. Il testo si converte in centesimi solo al salvataggio (`toCents` in `src/utils/money.ts`, senza float). Sopra, la categoria (modificabile, anche con quelle fuori dal ventaglio) e la data, che vale "adesso".
-4. Salva: si torna in home e per qualche secondo compare un toast "Annulla". Niente finestre di conferma.
+4. Salva: si torna in home e per qualche secondo compare un toast "Annulla". Solo l'eliminazione chiede conferma, con un riquadro al centro dello schermo ("Annulla" / "Conferma"), e poi si può ancora annullare dal toast.
 
 ### Home
 
@@ -135,5 +135,5 @@ Da tenere presente nella struttura, per non dover riscrivere:
 Aggiornare questa sezione quando si completa un passo.
 
 - Fatto: configurazione di Drizzle (babel, metro, drizzle-kit), schema, client del database, migrazioni applicate all'avvio, categorie iniziali (`src/db/seed.ts`), query delle spese (`src/db/transactions.ts`), hook `useMonthExpenses` con `useLiveQuery`, home collegata ai dati reali (provata su iPhone), token dei colori, ESLint (`eslint.config.js`, configurazione di Expo), home con importi formattati, lista per giorno, selettore del mese e icone Lucide (provata su iPhone), font Space Grotesk (token `fonts` in `src/style/global.ts`, caricato in `_layout.tsx`; provato su iPhone), hook `useDatabase` (migrazioni e seed al posto di `useMigrations`), invito del primo avvio (`FirstExpenseInvite`, compare se non esiste nessuna spesa, con `useHasExpenses`; da provare su iPhone), query delle categorie (`src/db/categories.ts`: `activeCategoriesQuery`, `getActiveCategories`, `getCategory`, `FAN_SIZE`) e hook `useActiveCategories`.
-- In corso: tastierino (`src/app/keypad.tsx`, modale aperta da un pulsante temporaneo in home): importo con la virgola, scelta della categoria, data, salvataggio con `addExpense`. Toast "Annulla" (`useToast`, `Toast`, mostrato dalla home) dopo il salvataggio e l'eliminazione. Modifica ed eliminazione: tocco sulla riga, stesso tastierino con `expenseId`; la data si vede ma non si modifica. Provato su iPhone. Home (`src/app/index.tsx`): manca il logo (da decidere se lo disegna l'autore o Claude); il pulsante temporaneo "Aggiungi spesa di prova" va tolto con il tastierino. Le spese di prova sono nel database.
+- In corso: tastierino (`src/app/keypad.tsx`, modale aperta da un pulsante temporaneo in home): importo con la virgola, scelta della categoria, data, salvataggio con `addExpense`. Toast "Annulla" (`useToast`, `Toast`, mostrato dalla home) dopo il salvataggio e l'eliminazione. Modifica ed eliminazione: stesso tastierino con `expenseId`; la data si vede ma non si modifica. Provato su iPhone. Swipe sulla riga (`ReanimatedSwipeable`) e conferma dell'eliminazione (`ConfirmDialog`): da provare su iPhone. Home (`src/app/index.tsx`): manca il logo (da decidere se lo disegna l'autore o Claude); il pulsante temporaneo "Aggiungi spesa di prova" va tolto con il tastierino. Le spese di prova sono nel database.
 - Da fare, in ordine: gesto, impostazioni delle categorie.
