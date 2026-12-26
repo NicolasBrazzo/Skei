@@ -1,4 +1,5 @@
 import { useDatabase } from "@/hooks/useDatabase";
+import { ToastProvider } from "@/hooks/useToast";
 import { colors, globalStyle } from "@/style/global";
 import { SpaceGrotesk_400Regular } from "@expo-google-fonts/space-grotesk/400Regular";
 import { SpaceGrotesk_500Medium } from "@expo-google-fonts/space-grotesk/500Medium";
@@ -40,9 +41,11 @@ export default function RootLayout() {
   if (!ready || !fontsDone) return null;
 
   return (
-    <Stack screenOptions={{ headerShown: false }}>
-      {/* Su iOS "modal" è un foglio che sale dal basso e si chiude trascinandolo giù. */}
-      <Stack.Screen name="keypad" options={{ presentation: "modal" }} />
-    </Stack>
+    <ToastProvider>
+      <Stack screenOptions={{ headerShown: false }}>
+        {/* Su iOS "modal" è un foglio che sale dal basso e si chiude trascinandolo giù. */}
+        <Stack.Screen name="keypad" options={{ presentation: "modal" }} />
+      </Stack>
+    </ToastProvider>
   );
 }

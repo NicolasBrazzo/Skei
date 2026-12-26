@@ -1,3 +1,4 @@
+import { router } from "expo-router";
 import { SectionList, StyleSheet, Text, View } from "react-native";
 
 import { ExpenseRow } from "@/components/ExpenseRow";
@@ -32,7 +33,18 @@ export const MonthExpenses = ({ month, today }: Props) => {
       contentContainerStyle={styles.content}
       sections={groupByDay(expenses)}
       keyExtractor={(expense) => expense.id}
-      renderItem={({ item }) => <ExpenseRow expense={item} />}
+      renderItem={({ item }) => (
+        <ExpenseRow
+          expense={item}
+          // navigate e non push: un doppio tocco non apre due tastierini.
+          onPress={() =>
+            router.navigate({
+              pathname: "/keypad",
+              params: { expenseId: item.id },
+            })
+          }
+        />
+      )}
       renderSectionHeader={({ section }) => (
         <Text style={styles.day}>{dayLabel(section.date, today)}</Text>
       )}

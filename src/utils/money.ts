@@ -39,6 +39,14 @@ export function toCents(input: string): number {
   return Number(euros) * 100 + Number(decimals.padEnd(2, "0"));
 }
 
+// L'inverso di toCents, per precompilare il tastierino in modifica.
+// 1200 -> "12", 130 -> "1,30", 405 -> "4,05".
+export function toAmountInput(cents: number): string {
+  const euros = Math.floor(cents / 100);
+  const rest = cents % 100;
+  return rest === 0 ? `${euros}` : `${euros},${String(rest).padStart(2, "0")}`;
+}
+
 // Il testo del tastierino com'è, con il punto delle migliaia: "1234,5" -> "1.234,5 €".
 export function formatAmountInput(input: string): string {
   const [euros, decimals] = input.split(",");

@@ -1,18 +1,31 @@
 import { router, useLocalSearchParams } from "expo-router";
 import ChevronDown from "lucide-react-native/icons/chevron-down";
 import Delete from "lucide-react-native/icons/delete";
+import Trash2 from "lucide-react-native/icons/trash-2";
 import X from "lucide-react-native/icons/x";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { CategoryIcon } from "@/components/CategoryIcon";
 import { getFallbackCategory } from "@/db/categories";
-import { addExpense } from "@/db/transactions";
+import {
+  addExpense,
+  deleteExpense,
+  getExpense,
+  restoreExpense,
+  updateExpense,
+} from "@/db/transactions";
 import { useActiveCategories } from "@/hooks/useActiveCategories";
+import { useToast } from "@/hooks/useToast";
 import { colors, fonts } from "@/style/global";
 import { dayLabel, timeLabel } from "@/utils/date";
-import { formatAmountInput, pressAmountKey, toCents } from "@/utils/money";
+import {
+  formatAmountInput,
+  pressAmountKey,
+  toAmountInput,
+  toCents,
+} from "@/utils/money";
 
 // I tasti riga per riga. "del" è il tasto per cancellare.
 const KEYS = [
@@ -27,28 +40,75 @@ const KEY_LABELS: Record<string, string> = { ",": "Virgola", del: "Cancella" };
 export default function KeyPad() {
   // Il gesto passerà la categoria scelta nel ventaglio; senza, si parte da "Altro".
   // I parametri di Expo Router arrivano sempre come stringhe, come i query param.
-  const params = useLocalSearchParams<{ categoryId?: string }>();
+  const params = useLocalSearchParams<{
+    categoryId?: string;
+    expenseId?: string;
+  }>();
+  // Con expenseId si modifica una spesa esistente. Si legge una volta sola,
+  // all'apertura: serve solo a precompilare.
+  const [expense] = useState(() =>
+    params.expenseId ? getExpense(params.expenseId) : undefined,
+  );
   const [categoryId, setCategoryId] = useState(
-    () => params.categoryId ?? getFallbackCategory()?.id,
+    () => expense?.categoryId ?? params.categoryId ?? getFallbackCategory()?.id,
   );
   const [pickingCategory, setPickingCategory] = useState(false);
   const { categories } = useActiveCategories();
-  const category = categories.find((c) => c.id === categoryId);
+  // Una categoria eliminata non è tra le attive: nome e icona li dà la spesa.
+  const category =
+    categories.find((c) => c.id === categoryId) ??
+    (expense?.categoryId === categoryId ? expense?.category : undefined);
 
-  // La data è il momento in cui si apre il tastierino, cioè quando si è pagato.
-  const [occurredAt] = useState(() => new Date());
+  // La data di una spesa nuova è il momento in cui si apre il tastierino,
+  // cioè quando si è pagato. In modifica resta quella della spesa.
+  const [now] = useState(() => new Date());
+  const occurredAt = expense?.occurredAt ?? now;
 
   // Il testo come lo si scrive ("1,3"); in centesimi solo per salvare.
-  const [input, setInput] = useState("0");
+  const [input, setInput] = useState(() =>
+    expense ? toAmountInput(expense.amountCents) : "0",
+  );
   const cents = toCents(input);
 
   const pressKey = (key: string) => {
     setInput((prev) => pressAmountKey(prev, key));
   };
 
+  const { showToast } = useToast();
+
+  // Mentre il foglio si chiude i tasti rispondono ancora: senza questo blocco
+  // un doppio tocco su Salva registrerebbe due spese. È un ref e non uno stato
+  // perché deve valere subito, senza aspettare un nuovo render.
+  const closing = useRef(false);
+
   const save = () => {
-    if (!category || cents === 0) return;
-    addExpense(category.id, cents, occurredAt);
+    if (closing.current || !category || cents === 0) return;
+    closing.current = true;
+
+    if (expense) {
+      updateExpense(expense.id, {
+        categoryId: category.id,
+        amountCents: cents,
+      });
+    } else {
+      const id = addExpense(category.id, cents, occurredAt);
+      showToast("Spesa salvata", () => deleteExpense(id));
+    }
+    router.back();
+  };
+
+  const remove = () => {
+    if (closing.current || !expense) return;
+    closing.current = true;
+
+    deleteExpense(expense.id);
+    showToast("Spesa eliminata", () => restoreExpense(expense.id));
+    router.back();
+  };
+
+  const close = () => {
+    if (closing.current) return;
+    closing.current = true;
     router.back();
   };
 
@@ -59,7 +119,7 @@ export default function KeyPad() {
       <View style={styles.header}>
         <Pressable
           style={styles.close}
-          onPress={() => router.back()}
+          onPress={close}
           accessibilityRole="button"
           accessibilityLabel="Chiudi"
         >
@@ -77,8 +137,19 @@ export default function KeyPad() {
           <ChevronDown size={16} color={colors.textMuted} />
         </Pressable>
 
-        {/* Stessa larghezza del tasto chiudi: tiene la categoria al centro. */}
-        <View style={styles.close} />
+        {expense ? (
+          <Pressable
+            style={styles.close}
+            onPress={remove}
+            accessibilityRole="button"
+            accessibilityLabel="Elimina spesa"
+          >
+            <Trash2 size={22} color={colors.text} />
+          </Pressable>
+        ) : (
+          // Stessa larghezza del tasto chiudi: tiene la categoria al centro.
+          <View style={styles.close} />
+        )}
       </View>
 
       {/* Tutte le categorie attive, anche quelle fuori dal ventaglio. */}
@@ -124,7 +195,7 @@ export default function KeyPad() {
           {formatAmountInput(input)}
         </Text>
         <Text style={styles.date}>
-          {dayLabel(occurredAt, occurredAt)}, {timeLabel(occurredAt)}
+          {dayLabel(occurredAt, now)}, {timeLabel(occurredAt)}
         </Text>
       </View>
 
@@ -144,6 +215,8 @@ export default function KeyPad() {
                   ]}
                   disabled={disabled}
                   onPress={() => pressKey(key)}
+                  // Tenendo premuto cancella si azzera tutto l'importo.
+                  onLongPress={key === "del" ? () => setInput("0") : undefined}
                   accessibilityRole="button"
                   accessibilityLabel={KEY_LABELS[key] ?? key}
                 >

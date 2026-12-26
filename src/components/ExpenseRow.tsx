@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { CategoryIcon } from "@/components/CategoryIcon";
 import type { MonthExpense } from "@/db/transactions";
@@ -7,11 +7,17 @@ import { formatCents } from "@/utils/money";
 
 type Props = {
   expense: MonthExpense;
+  onPress: () => void;
 };
 
-export const ExpenseRow = ({ expense }: Props) => {
+export const ExpenseRow = ({ expense, onPress }: Props) => {
   return (
-    <View style={styles.row}>
+    <Pressable
+      style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityHint="Modifica o elimina la spesa"
+    >
       <View style={styles.icon}>
         <CategoryIcon name={expense.category.icon} />
       </View>
@@ -19,7 +25,7 @@ export const ExpenseRow = ({ expense }: Props) => {
         {expense.category.name}
       </Text>
       <Text style={styles.amount}>{formatCents(expense.amountCents)}</Text>
-    </View>
+    </Pressable>
   );
 };
 
@@ -31,6 +37,9 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     borderBottomWidth: 1,
     borderBottomColor: colors.divider,
+  },
+  pressed: {
+    opacity: 0.6,
   },
   icon: {
     width: 40,
