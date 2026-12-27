@@ -1,3 +1,4 @@
+import * as Haptics from "expo-haptics";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { GestureDetector, usePanGesture } from "react-native-gesture-handler";
@@ -12,11 +13,17 @@ import { scheduleOnRN } from "react-native-worklets";
 import { Fan } from "@/components/Fan";
 import { useActiveCategories } from "@/hooks/useActiveCategories";
 import { colors } from "@/style/global";
-import { fanIndexAt } from "@/utils/fan";
+import { DEAD_ZONE, fanIndexAt } from "@/utils/fan";
 
-const RADIUS = 72;
+const RADIUS = 75;
 
-export const Blob = () => {
+type Props = {
+  // Senza categoria quando si apre con VoiceOver, che non può fare il gesto.
+  onSelect: (categoryId?: string) => void;
+};
+
+// Tenendolo premuto apre il ventaglio; rilasciando verso una categoria la sceglie.
+export const Blob = ({ onSelect }: Props) => {
   const { fanCategories } = useActiveCategories();
 
   // La scelta sta in due posti: lo shared value serve al gesto, sul thread UI,
@@ -27,6 +34,18 @@ export const Blob = () => {
   const scale = useSharedValue(1);
   const open = useSharedValue(0); // 0 chiuso, 1 aperto
 
+  // Queste due girano sul thread JS: il gesto le chiama con scheduleOnRN.
+  const changeSelection = (index: number | null) => {
+    setSelectedIndex(index);
+    // Se la vibrazione non è disponibile il gesto funziona lo stesso.
+    if (index !== null) Haptics.selectionAsync().catch(() => {});
+  };
+
+  const confirmSelection = (index: number) => {
+    const category = fanCategories[index];
+    if (category) onSelect(category.id);
+  };
+
   const pan = usePanGesture({
     activateAfterLongPress: 150,
     onActivate: () => {
@@ -36,19 +55,24 @@ export const Blob = () => {
     onUpdate: (event) => {
       // Il centro è a metà del lato piatto del blob; sullo schermo y cresce verso il basso.
       const index = fanIndexAt(
-        event.x - RADIUS,
-        RADIUS - event.y,
+        event.x - DEAD_ZONE,
+        DEAD_ZONE - event.y,
         fanCategories.length,
       );
       if (index === selected.get()) return;
       selected.set(index);
-      scheduleOnRN(setSelectedIndex, index);
+      scheduleOnRN(changeSelection, index);
     },
-    onDeactivate: () => {
+    onDeactivate: (event) => {
+      const index = selected.get();
+      // canceled: il gesto è stato interrotto, per esempio da una chiamata.
+      if (index !== null && !event.canceled) {
+        scheduleOnRN(confirmSelection, index);
+      }
       scale.set(withSpring(1));
       open.set(withTiming(0, { duration: 120 }));
       selected.set(null);
-      scheduleOnRN(setSelectedIndex, null);
+      scheduleOnRN(changeSelection, null);
     },
   });
 
@@ -64,11 +88,18 @@ export const Blob = () => {
   return (
     <GestureDetector gesture={pan}>
       {/* Questa vista resta ferma: se si ingrandisse, falserebbe event.x ed event.y. */}
-      <View style={styles.touchArea}>
-        <Animated.View style={[styles.blob, blobStyle]} />
+      <View
+        style={styles.touchArea}
+        accessible
+        accessibilityRole="button"
+        accessibilityLabel="Aggiungi spesa"
+        onAccessibilityTap={() => onSelect()}
+      >
         <Animated.View style={[styles.fan, fanStyle]} pointerEvents="none">
           <Fan categories={fanCategories} selectedIndex={selectedIndex} />
         </Animated.View>
+        {/* Dopo il ventaglio, così sta sopra la cupola. */}
+        <Animated.View style={[styles.blob, blobStyle]} />
       </View>
     </GestureDetector>
   );
@@ -77,6 +108,10 @@ export const Blob = () => {
 const styles = StyleSheet.create({
   touchArea: {
     alignSelf: "center",
+    alignItems: "center",
+    justifyContent: "flex-end",
+    width: DEAD_ZONE * 2,
+    height: DEAD_ZONE,
   },
   blob: {
     width: RADIUS * 2,
@@ -89,7 +124,7 @@ const styles = StyleSheet.create({
   // Senza dimensioni, sul centro del blob: le icone si posizionano da qui.
   fan: {
     position: "absolute",
-    left: RADIUS,
-    top: RADIUS,
+    left: DEAD_ZONE,
+    top: DEAD_ZONE,
   },
 });

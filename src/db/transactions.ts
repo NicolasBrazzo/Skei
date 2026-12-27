@@ -114,3 +114,10 @@ export function restoreExpense(id: string): boolean {
 
   return result.changes > 0;
 }
+
+// PROVA: cancella davvero tutte le spese. Da togliere dopo la pulizia.
+// Il where è sempre vero, ma serve: senza, SQLite svuota la tabella in un colpo
+// solo senza notificare le righe, e useLiveQuery non si aggiornerebbe.
+export function deleteAllExpenses() {
+  db.delete(transactions).where(isNotNull(transactions.id)).run();
+}

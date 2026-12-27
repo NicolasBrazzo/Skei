@@ -9,8 +9,11 @@ import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { Header } from "@/components/Header";
 import { MonthExpenses } from "@/components/MonthExpenses";
 import { Toast } from "@/components/Toast";
-import { getFallbackCategory } from "@/db/categories";
-import { addExpense, deleteExpense, restoreExpense } from "@/db/transactions";
+import {
+  deleteAllExpenses,
+  deleteExpense,
+  restoreExpense,
+} from "@/db/transactions";
 import { useToast } from "@/hooks/useToast";
 import { useToday } from "@/hooks/useToday";
 import { colors } from "@/style/global";
@@ -28,12 +31,15 @@ export default function Home() {
   const changeMonth = (next: Month) =>
     setPickedMonth(isSameMonth(next, currentMonth) ? null : next);
 
-  // PROVA: da togliere quando ci sarà il tastierino.
-  const addTestExpense = () => {
-    const category = getFallbackCategory();
-    if (!category) return;
-    addExpense(category.id, Math.floor(Math.random() * 5000) + 1);
-  };
+  // navigate e non push: due rilasci ravvicinati non aprono due tastierini.
+  const openKeypad = (categoryId?: string) =>
+    router.navigate({
+      pathname: "/keypad",
+      params: categoryId ? { categoryId } : {},
+    });
+
+  // PROVA: da togliere dopo aver svuotato il database.
+  const [clearing, setClearing] = useState(false);
 
   // La spesa di cui si è chiesta l'eliminazione, in attesa di conferma.
   const [deletingId, setDeletingId] = useState<string | null>(null);
@@ -61,19 +67,30 @@ export default function Home() {
         <Toast />
       </View>
 
-      {/* PROVA: i due pulsanti lasceranno il posto al blob. */}
+      {/* PROVA: da togliere dopo aver svuotato il database. */}
       <View style={styles.actions}>
-        <Button title="Spesa di prova" onPress={addTestExpense} />
-        <Button title="Tastierino" onPress={() => router.navigate("/keypad")} />
+        <Button title="Svuota spese" onPress={() => setClearing(true)} />
       </View>
 
-      <Blob />
+      <Blob onSelect={openKeypad} />
 
       {deletingId !== null && (
         <ConfirmDialog
           message="Sei sicuro di voler eliminare la spesa?"
           onConfirm={confirmDelete}
           onCancel={() => setDeletingId(null)}
+        />
+      )}
+
+      {/* PROVA: da togliere dopo aver svuotato il database. */}
+      {clearing && (
+        <ConfirmDialog
+          message="Cancellare tutte le spese? Non si può annullare."
+          onConfirm={() => {
+            deleteAllExpenses();
+            setClearing(false);
+          }}
+          onCancel={() => setClearing(false)}
         />
       )}
     </SafeAreaView>
