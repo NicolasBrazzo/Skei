@@ -3,6 +3,7 @@ import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import { Blob } from "@/components/Blob";
 import { Button } from "@/components/Button";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { Header } from "@/components/Header";
@@ -45,7 +46,7 @@ export default function Home() {
   };
 
   return (
-    <SafeAreaView style={styles.screen}>
+    <SafeAreaView style={styles.screen} edges={["top", "left", "right"]}>
       <Header month={month} today={today} onChangeMonth={changeMonth} />
 
       <View style={styles.main}>
@@ -65,6 +66,8 @@ export default function Home() {
         <Button title="Spesa di prova" onPress={addTestExpense} />
         <Button title="Tastierino" onPress={() => router.navigate("/keypad")} />
       </View>
+
+      <Blob />
 
       {deletingId !== null && (
         <ConfirmDialog
