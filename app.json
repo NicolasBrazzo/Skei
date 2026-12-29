@@ -49,6 +49,10 @@
         "projectId": "bb48553c-dc13-49f5-979e-4969b11d343e"
       }
     },
-    "owner": "brazzo"
+    "owner": "brazzo",
+    "runtimeVersion": { "policy": "sdkVersion" },
+    "updates": {
+      "url": "https://u.expo.dev/bb48553c-dc13-49f5-979e-4969b11d343e"
+    }
   }
 }

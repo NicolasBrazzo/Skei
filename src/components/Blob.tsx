@@ -15,7 +15,7 @@ import { useActiveCategories } from "@/hooks/useActiveCategories";
 import { colors } from "@/style/global";
 import { DEAD_ZONE, fanIndexAt } from "@/utils/fan";
 
-const RADIUS = 75;
+const RADIUS = 100;
 
 type Props = {
   // Senza categoria quando si apre con VoiceOver, che non può fare il gesto.

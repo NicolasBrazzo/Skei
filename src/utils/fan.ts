@@ -2,7 +2,7 @@ const FIRST_ANGLE = 140;
 const STEP = 20;
 // Poco più del blob: lasciare il dito lì annulla. È anche il raggio dell'area
 // che risponde al tocco, più grande del blob disegnato.
-export const DEAD_ZONE = 72;
+export const DEAD_ZONE = 100;
 // Distanza delle icone dal centro del blob.
 export const FAN_RADIUS = 200;
 
