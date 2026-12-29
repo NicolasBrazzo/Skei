@@ -4,16 +4,11 @@ import { StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { Blob } from "@/components/Blob";
-import { Button } from "@/components/Button";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { Header } from "@/components/Header";
 import { MonthExpenses } from "@/components/MonthExpenses";
 import { Toast } from "@/components/Toast";
-import {
-  deleteAllExpenses,
-  deleteExpense,
-  restoreExpense,
-} from "@/db/transactions";
+import { deleteExpense, restoreExpense } from "@/db/transactions";
 import { useToast } from "@/hooks/useToast";
 import { useToday } from "@/hooks/useToday";
 import { colors } from "@/style/global";
@@ -37,9 +32,6 @@ export default function Home() {
       pathname: "/keypad",
       params: categoryId ? { categoryId } : {},
     });
-
-  // PROVA: da togliere dopo aver svuotato il database.
-  const [clearing, setClearing] = useState(false);
 
   // La spesa di cui si è chiesta l'eliminazione, in attesa di conferma.
   const [deletingId, setDeletingId] = useState<string | null>(null);
@@ -67,11 +59,6 @@ export default function Home() {
         <Toast />
       </View>
 
-      {/* PROVA: da togliere dopo aver svuotato il database. */}
-      <View style={styles.actions}>
-        <Button title="Svuota spese" onPress={() => setClearing(true)} />
-      </View>
-
       <Blob onSelect={openKeypad} />
 
       {deletingId !== null && (
@@ -79,18 +66,6 @@ export default function Home() {
           message="Sei sicuro di voler eliminare la spesa?"
           onConfirm={confirmDelete}
           onCancel={() => setDeletingId(null)}
-        />
-      )}
-
-      {/* PROVA: da togliere dopo aver svuotato il database. */}
-      {clearing && (
-        <ConfirmDialog
-          message="Cancellare tutte le spese? Non si può annullare."
-          onConfirm={() => {
-            deleteAllExpenses();
-            setClearing(false);
-          }}
-          onCancel={() => setClearing(false)}
         />
       )}
     </SafeAreaView>

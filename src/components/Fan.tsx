@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View } from "react-native";
-import Animated from "react-native-reanimated";
+import Animated, { css } from "react-native-reanimated";
 
 import { CategoryIcon } from "@/components/CategoryIcon";
 import type { ActiveCategory } from "@/db/categories";
@@ -41,7 +41,7 @@ export const Fan = ({ categories, selectedIndex }: Props) => (
           key={category.id}
           style={[styles.item, { left: x - SIZE / 2, top: -y - SIZE / 2 }]}
         >
-          <Animated.View style={[styles.circle, isSelected && styles.selected]}>
+          <Animated.View style={[animated.circle, isSelected && styles.selected]}>
             <CategoryIcon
               name={category.icon}
               size={24}
@@ -87,21 +87,6 @@ const styles = StyleSheet.create({
     width: SIZE,
     height: SIZE,
   },
-  circle: {
-    width: SIZE,
-    height: SIZE,
-    borderRadius: SIZE / 2,
-    alignItems: "center",
-    justifyContent: "center",
-    // Un filo più chiaro della cupola, che è già surface.
-    backgroundColor: colors.divider,
-    borderWidth: 1,
-    borderColor: colors.border,
-    transform: [{ scale: 1 }],
-    // Transizione di Reanimated: come in CSS, anima da sola il cambio di stile.
-    transitionProperty: "transform",
-    transitionDuration: 100,
-  },
   selected: {
     backgroundColor: colors.accent,
     borderColor: colors.accent,
@@ -116,5 +101,24 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
     fontSize: 13,
     fontFamily: fonts.regular,
+  },
+});
+
+// StyleSheet.create non conosce le proprietà transition: servono i tipi di Reanimated.
+const animated = css.create({
+  circle: {
+    width: SIZE,
+    height: SIZE,
+    borderRadius: SIZE / 2,
+    alignItems: "center",
+    justifyContent: "center",
+    // Un filo più chiaro della cupola, che è già surface.
+    backgroundColor: colors.divider,
+    borderWidth: 1,
+    borderColor: colors.border,
+    transform: [{ scale: 1 }],
+    // Transizione di Reanimated: come in CSS, anima da sola il cambio di stile.
+    transitionProperty: "transform",
+    transitionDuration: 100,
   },
 });
