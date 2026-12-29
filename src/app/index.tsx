@@ -80,10 +80,4 @@ const styles = StyleSheet.create({
   main: {
     flex: 1,
   },
-  actions: {
-    flexDirection: "row",
-    justifyContent: "center",
-    gap: 12,
-    paddingVertical: 8,
-  },
 });
