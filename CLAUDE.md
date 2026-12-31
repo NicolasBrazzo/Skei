@@ -95,6 +95,7 @@ Solo spese: niente entrate, niente note.
 ### Home
 
 - In alto logo e selettore del mese, poi "Speso a <mese>" con il totale.
+- Grafico (`MonthChart`): spesa accumulata giorno per giorno, fino a oggi o a fine mese, con il mese precedente tratteggiato sotto (se ha spese).
 - Lista per giorno (Oggi, Ieri, poi la data): icona della categoria, nome, importo.
 - Blob in basso.
 - Primo avvio: 0,00 € e un breve invito a registrare la prima spesa.
@@ -113,8 +114,9 @@ Solo tema scuro. I componenti usano solo i token di `src/style/global.ts`, mai c
 | textMuted | `#9A9AA0` | testo secondario |
 | accent | `#C8FF2E` | lime |
 | onAccent | `#0B0B0C` | testo sul lime |
+| chartPrevious | `#6E6E75` | mese precedente nel grafico |
 
-- Il lime è raro: solo blob, categoria selezionata, conferma e azione principale.
+- Il lime è raro: solo blob, categoria selezionata, conferma, azione principale e linea del mese nel grafico.
 - Font Space Grotesk, cifre tabulari per gli importi.
 - Icone Lucide a tratto, mai emoji. Si importano una per una (`lucide-react-native/icons/house`), non dal pacchetto intero.
 - Il simbolo è una freccia che parte da un punto: la direzione è il linguaggio visivo dell'app.
@@ -123,7 +125,7 @@ Solo tema scuro. I componenti usano solo i token di `src/style/global.ts`, mai c
 
 Da tenere presente nella struttura, per non dover riscrivere:
 
-- confronto con il mese precedente e grafico della spesa cumulata
+- confronto in percentuale con il mese precedente
 - entrate o regola di reddito mensile, note
 - OCR degli scontrini e inserimento con AI
 - automazione Apple Pay tramite Comandi Rapidi, widget, tasto Azione
@@ -137,5 +139,5 @@ Aggiornare questa sezione quando si completa un passo.
 
 - Fatto: configurazione di Drizzle (babel, metro, drizzle-kit), schema, client del database, migrazioni applicate all'avvio, categorie iniziali (`src/db/seed.ts`), query delle spese (`src/db/transactions.ts`), hook `useMonthExpenses` con `useLiveQuery`, home collegata ai dati reali (provata su iPhone), token dei colori, ESLint (`eslint.config.js`, configurazione di Expo), home con importi formattati, lista per giorno, selettore del mese e icone Lucide (provata su iPhone), font Space Grotesk (token `fonts` in `src/style/global.ts`, caricato in `_layout.tsx`; provato su iPhone), hook `useDatabase` (migrazioni e seed al posto di `useMigrations`), invito del primo avvio (`FirstExpenseInvite`, compare se non esiste nessuna spesa, con `useHasExpenses`; da provare su iPhone), query delle categorie (`src/db/categories.ts`: `activeCategoriesQuery`, `getActiveCategories`, `getCategory`, `FAN_SIZE`) e hook `useActiveCategories`.
 - Fatto e provato su iPhone: tastierino (`src/app/keypad.tsx`, modale): importo con la virgola, scelta della categoria, data, salvataggio con `addExpense`; con `expenseId` modifica ed elimina (la data si vede ma non si modifica). Toast "Annulla" (`useToast`, `Toast`, mostrato dalla home). Swipe sulla riga (`ReanimatedSwipeable`) e conferma dell'eliminazione (`ConfirmDialog`). Blob e ventaglio (`Blob`, `Fan`, calcoli in `src/utils/fan.ts`).
-- In corso, da provare su iPhone: il rilascio del gesto apre il tastierino con la categoria scelta, vibrazione (`expo-haptics`), linea lime, apertura con VoiceOver; invito del primo avvio. In home c'è un pulsante temporaneo "Svuota spese" (`deleteAllExpenses`): va tolto dopo la pulizia del database.
+- In corso, da provare su iPhone: il rilascio del gesto apre il tastierino con la categoria scelta, vibrazione (`expo-haptics`), linea lime, apertura con VoiceOver; invito del primo avvio, grafico del mese (`MonthChart`, calcoli in `src/utils/chart.ts`). In home c'è un pulsante temporaneo "Svuota spese" (`deleteAllExpenses`): va tolto dopo la pulizia del database.
 - Da fare, in ordine: logo in home (versione semplice di Claude, l'autore può cambiarla), impostazioni delle categorie (dopo l'MVP).

@@ -9,6 +9,7 @@ export const colors = {
   textMuted: "#9A9AA0",
   accent: "#C8FF2E",
   onAccent: "#0B0B0C",
+  chartPrevious: "#6E6E75",
 };
 
 // Ogni peso è un file a sé, con un nome proprio: si sceglie con fontFamily,

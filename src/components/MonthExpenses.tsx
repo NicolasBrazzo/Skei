@@ -5,10 +5,17 @@ import type { SwipeableMethods } from "react-native-gesture-handler/ReanimatedSw
 
 import { ExpenseRow } from "@/components/ExpenseRow";
 import { FirstExpenseInvite } from "@/components/FirstExpenseInvite";
+import { MonthChart } from "@/components/MonthChart";
 import { useHasExpenses } from "@/hooks/useHasExpenses";
 import { useMonthExpenses } from "@/hooks/useMonthExpenses";
 import { colors, fonts } from "@/style/global";
-import { dayLabel, groupByDay, inMonth, type Month } from "@/utils/date";
+import {
+  dayLabel,
+  groupByDay,
+  inMonth,
+  type Month,
+  shiftMonth,
+} from "@/utils/date";
 import { formatCents } from "@/utils/money";
 
 type Props = {
@@ -17,12 +24,15 @@ type Props = {
   onDeleteExpense: (id: string) => void;
 };
 
-// Totale e lista di un mese.
+// Totale, grafico e lista di un mese.
 export const MonthExpenses = ({ month, today, onDeleteExpense }: Props) => {
   const { expenses, totalCents, isLoading, error } = useMonthExpenses(
     month.year,
     month.month,
   );
+  // Solo per il confronto nel grafico: se la lettura fallisce, il confronto non c'è.
+  const previousMonth = shiftMonth(month, -1);
+  const previous = useMonthExpenses(previousMonth.year, previousMonth.month);
   // Nessuna spesa in tutto il database: è il primo avvio, si spiega il gesto.
   const hasExpenses = useHasExpenses();
 
@@ -72,6 +82,13 @@ export const MonthExpenses = ({ month, today, onDeleteExpense }: Props) => {
           <Text style={styles.total} numberOfLines={1} adjustsFontSizeToFit>
             {isLoading ? " " : formatCents(totalCents)}
           </Text>
+          <MonthChart
+            month={month}
+            today={today}
+            expenses={expenses}
+            previousExpenses={previous.expenses}
+            isLoading={isLoading || previous.isLoading}
+          />
         </View>
       }
       ListEmptyComponent={
@@ -95,7 +112,7 @@ const styles = StyleSheet.create({
   },
   summary: {
     paddingTop: 24,
-    paddingBottom: 16,
+    paddingBottom: 8,
   },
   label: {
     color: colors.textMuted,
@@ -107,6 +124,7 @@ const styles = StyleSheet.create({
     fontSize: 48,
     fontFamily: fonts.bold,
     fontVariant: ["tabular-nums"],
+    marginBottom: 8,
   },
   // Su iOS l'intestazione resta in alto mentre si scorre: serve uno sfondo pieno.
   day: {
