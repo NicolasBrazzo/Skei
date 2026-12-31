@@ -35,6 +35,11 @@ export function shiftMonth({ year, month }: Month, delta: number): Month {
   return monthOf(new Date(year, month + delta, 1));
 }
 
+// Il giorno 0 di un mese è l'ultimo di quello prima.
+export function daysInMonth({ year, month }: Month): number {
+  return new Date(year, month + 1, 0).getDate();
+}
+
 export function isSameMonth(a: Month, b: Month): boolean {
   return a.year === b.year && a.month === b.month;
 }
@@ -47,6 +52,11 @@ export function isSameDay(a: Date, b: Date): boolean {
 export function monthLabel({ year, month }: Month, today: Date): string {
   const name = MONTHS[month][0].toUpperCase() + MONTHS[month].slice(1);
   return year === today.getFullYear() ? name : `${name} ${year}`;
+}
+
+// "1 dic", "31 dic".
+export function shortDate(day: number, { month }: Month): string {
+  return `${day} ${MONTHS[month].slice(0, 3)}`;
 }
 
 // "a dicembre", "ad aprile".
